@@ -701,3 +701,17 @@ function sbFetch(path, opts) {
       } catch (e) {}
     }).catch(function() {});
 })();
+var SUPABASE_URL = 'https://supabase.co';
+var SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybGNxY2dqaWdwc3h3YXFlbGNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4Mjg3MDQsImV4cCI6MjExMTQwNDcwNH0.nEo36UO1Ty6wiPYazez4sQLZtUanvfB0uzjOj0tw0WQ';
+
+function sbFetch(path, opts) {
+  opts = opts || {};
+  var headers = Object.assign({
+    'apikey': SUPABASE_ANON,
+    'Authorization': 'Bearer ' + SUPABASE_ANON,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation'
+  }, opts.headers || {});
+  return fetch(SUPABASE_URL + '/rest/v1/' + path, Object.assign({}, opts, { headers: headers }))
+    .then(function(r) { return r.ok ? r.json() : r.text().then(function(t) { throw new Error(t); }); });
+}
