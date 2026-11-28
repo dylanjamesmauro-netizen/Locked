@@ -481,29 +481,41 @@ document.addEventListener('keydown', function(e) {
     'body.nav-side:not(.nav-can-open) .sidebar .sidebar-search,body.nav-side .sidebar:not(:hover) .sidebar-search{pointer-events:none;padding-left:0;padding-right:0;}' +
     'body.nav-side .sidebar .nav-item{padding:11px 12px !important;gap:14px !important;justify-content:flex-start !important;}' +
     'body.nav-side .sidebar .nav-item svg{flex-shrink:0 !important;width:21px !important;height:21px !important;}' +
-    'body.nav-up,body.nav-down{flex-direction:column !important;}' +
-    'body.nav-up .sidebar,body.nav-down .sidebar{position:fixed !important;left:0 !important;right:0 !important;' +
-    'width:100vw !important;min-height:0 !important;height:56px !important;padding:0 20px !important;' +
-    'flex-direction:row !important;align-items:center !important;justify-content:center !important;' +
-    'gap:10px !important;border-right:none !important;z-index:900 !important;transition:height 0.22s ease !important;}' +
-    'body.nav-up .sidebar{top:0 !important;border-bottom:1px solid var(--border-color) !important;}' +
-    'body.nav-down .sidebar{bottom:0 !important;border-top:1px solid var(--border-color) !important;}' +
-    'body.nav-up.nav-can-open .sidebar:hover,body.nav-down.nav-can-open .sidebar:hover{height:76px !important;}' +
-    'body.nav-up .sidebar > div:first-child,body.nav-down .sidebar > div:first-child{display:flex !important;align-items:center !important;gap:10px !important;}' +
-    'body.nav-up .sidebar .brand,body.nav-down .sidebar .brand{margin-bottom:0 !important;padding-right:8px !important;}' +
+    'body.nav-up .sidebar,body.nav-down .sidebar{' +
+      'position:fixed !important;left:50% !important;transform:translateX(-50%) !important;' +
+      'width:max-content !important;max-width:94vw !important;min-height:0 !important;height:58px !important;' +
+      'padding:0 16px !important;border-radius:18px !important;' +
+      'background:var(--card-bg,rgba(15,14,34,0.88)) !important;' +
+      'backdrop-filter:blur(16px) !important;-webkit-backdrop-filter:blur(16px) !important;' +
+      'border:1.5px solid var(--border-color) !important;' +
+      'box-shadow:0 10px 30px rgba(0,0,0,0.55),0 0 22px var(--accent-glow) !important;' +
+      'display:flex !important;flex-direction:row !important;align-items:center !important;' +
+      'justify-content:center !important;gap:6px !important;z-index:950 !important;' +
+      'transition:height 0.22s ease,padding 0.22s ease !important;}' +
+    'body.nav-up .sidebar{top:14px !important;}' +
+    'body.nav-down .sidebar{bottom:14px !important;}' +
+    'body.nav-up .sidebar > div:first-child,body.nav-down .sidebar > div:first-child{display:flex !important;align-items:center !important;gap:6px !important;}' +
+    'body.nav-up .sidebar .brand,body.nav-down .sidebar .brand{margin:0 !important;padding:0 8px 0 2px !important;border-right:1px solid var(--border-color) !important;}' +
     'body.nav-up .sidebar .brand-name,body.nav-down .sidebar .brand-name,' +
     'body.nav-up .sidebar .sidebar-search,body.nav-down .sidebar .sidebar-search{display:none !important;}' +
     'body.nav-up .sidebar .nav-links,body.nav-down .sidebar .nav-links,' +
-    'body.nav-up .sidebar .sidebar-bottom,body.nav-down .sidebar .sidebar-bottom{display:flex !important;flex-direction:row !important;align-items:center !important;gap:8px !important;}' +
-    'body.nav-up .sidebar .nav-item,body.nav-down .sidebar .nav-item{flex-direction:column !important;justify-content:center !important;gap:3px !important;padding:7px 14px !important;}' +
+    'body.nav-up .sidebar .sidebar-bottom,body.nav-down .sidebar .sidebar-bottom{display:flex !important;flex-direction:row !important;align-items:center !important;gap:6px !important;margin:0 !important;}' +
+    'body.nav-up .sidebar .sidebar-bottom,body.nav-down .sidebar .sidebar-bottom{padding-left:6px !important;border-left:1px solid var(--border-color) !important;}' +
+    'body.nav-up .sidebar .nav-item,body.nav-down .sidebar .nav-item{' +
+      'padding:9px 12px !important;border-radius:12px !important;gap:8px !important;' +
+      'flex-direction:row !important;align-items:center !important;justify-content:center !important;' +
+      'transition:transform 0.18s ease,background 0.18s ease,box-shadow 0.18s ease !important;}' +
+    'body.nav-up .sidebar .nav-item:hover,body.nav-down .sidebar .nav-item:hover{transform:translateY(-2px) !important;}' +
+    'body.nav-up .sidebar .nav-item svg,body.nav-down .sidebar .nav-item svg{width:20px !important;height:20px !important;flex-shrink:0 !important;}' +
     'body.nav-up .sidebar .nav-item span,body.nav-down .sidebar .nav-item span,' +
-    'body.nav-up .sidebar .nav-item .nav-lbl,body.nav-down .sidebar .nav-item .nav-lbl{display:none;font-size:11px !important;}' +
+    'body.nav-up .sidebar .nav-item .nav-lbl,body.nav-down .sidebar .nav-item .nav-lbl{display:none !important;font-size:13px !important;font-weight:700 !important;white-space:nowrap !important;}' +
     'body.nav-up.nav-can-open .sidebar:hover .nav-item span,body.nav-down.nav-can-open .sidebar:hover .nav-item span,' +
-    'body.nav-up.nav-can-open .sidebar:hover .nav-item .nav-lbl,body.nav-down.nav-can-open .sidebar:hover .nav-item .nav-lbl{display:block !important;}' +
-    'body.nav-up .content{padding-top:64px !important;}' +
-    'body.nav-down .content{padding-bottom:64px !important;}';
+    'body.nav-up.nav-can-open .sidebar:hover .nav-item .nav-lbl,body.nav-down.nav-can-open .sidebar:hover .nav-item .nav-lbl{display:inline-block !important;}' +
+    'body.nav-up .content{margin-left:0 !important;width:100% !important;padding-top:86px !important;}' +
+    'body.nav-down .content{margin-left:0 !important;width:100% !important;padding-bottom:86px !important;}' +
+    'body.nav-up .ws-shell,body.nav-down .ws-shell{height:calc(100vh - 86px) !important;}';
   document.head.appendChild(st);
-  window.applyNavPreferences = function() {
+    window.applyNavPreferences = function() {
     if (!document.body) return;
     var place = safeGet('navPlacement') || 'side';
     var canOpen = safeGet('navCanOpen') !== 'false';
@@ -511,6 +523,84 @@ document.addEventListener('keydown', function(e) {
     document.body.classList.add('nav-' + place);
     if (canOpen) document.body.classList.add('nav-can-open');
   };
+
+  function setupNavSettings() {
+    applyNavPreferences();
+    document.querySelectorAll('.sidebar .nav-item').forEach(function(item) {
+      Array.prototype.slice.call(item.childNodes).forEach(function(node) {
+        if (node.nodeType === 3 && node.textContent.trim()) {
+          var sp = document.createElement('span');
+          sp.className = 'nav-lbl';
+          sp.textContent = node.textContent;
+          item.replaceChild(sp, node);
+        }
+      });
+    });
+
+    var appPanel = document.getElementById('appearance');
+    if (!appPanel || document.getElementById('nav-bar-section')) return;
+    var sec = document.createElement('div');
+    sec.id = 'nav-bar-section';
+    sec.className = 'subsection-divider';
+    sec.innerHTML =
+      '<div class="subsection-title">Navigation bar</div>' +
+      '<div class="vertical-stack">' +
+        '<div class="row-card">' +
+          '<div><b>Navigation bar placement</b><br><small style="color:#94a3b8;">Choose where the navigation bar sits</small></div>' +
+          '<div class="custom-dropdown" id="nav-place-dd">' +
+            '<div class="dropdown-trigger" id="nav-place-trig">' +
+              '<span id="nav-place-label">Side bar</span>' +
+              '<svg class="dropdown-arrow" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+            '</div>' +
+            '<div class="dropdown-menu">' +
+              '<div class="dropdown-item" data-val="side">Side bar</div>' +
+              '<div class="dropdown-item" data-val="down">Down bar</div>' +
+              '<div class="dropdown-item" data-val="up">Up bar</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="row-card">' +
+          '<div><b>Navigation bar opened</b><br><small style="color:#94a3b8;">Expand labels on hover (off keeps icons only)</small></div>' +
+          '<label class="switch"><input type="checkbox" id="nav-open-toggle" checked><span class="slider"></span></label>' +
+        '</div>' +
+      '</div>';
+
+    var perfDiv = appPanel.querySelector('.subsection-divider');
+    if (perfDiv) appPanel.insertBefore(sec, perfDiv);
+    else appPanel.appendChild(sec);
+
+    var dd = document.getElementById('nav-place-dd');
+    var lbl = document.getElementById('nav-place-label');
+    var names = { side: 'Side bar', down: 'Down bar', up: 'Up bar' };
+    var curPlace = safeGet('navPlacement') || 'side';
+    lbl.innerText = names[curPlace] || 'Side bar';
+    dd.querySelectorAll('.dropdown-item').forEach(function(it) {
+      it.classList.toggle('selected', it.getAttribute('data-val') === curPlace);
+      it.onclick = function(e) {
+        e.stopPropagation();
+        var v = it.getAttribute('data-val');
+        lbl.innerText = names[v];
+        dd.querySelectorAll('.dropdown-item').forEach(function(x) { x.classList.toggle('selected', x === it); });
+        dd.classList.remove('open');
+        var row = dd.closest('.row-card'); if (row) row.classList.remove('dropdown-row-open');
+        try { localStorage.setItem('navPlacement', v); } catch (err) {}
+        applyNavPreferences();
+      };
+    });
+    document.getElementById('nav-place-trig').onclick = function(e) {
+      if (typeof toggleDropdown === 'function') toggleDropdown('nav-place-dd', e);
+    };
+    var tog = document.getElementById('nav-open-toggle');
+    tog.checked = safeGet('navCanOpen') !== 'false';
+    tog.onchange = function() {
+      try { localStorage.setItem('navCanOpen', tog.checked ? 'true' : 'false'); } catch (err) {}
+      applyNavPreferences();
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupNavSettings);
+  else setupNavSettings();
+})();
 
   function setupNavSettings() {
     applyNavPreferences();
