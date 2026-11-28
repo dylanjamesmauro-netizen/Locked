@@ -493,7 +493,7 @@ document.addEventListener('keydown', function(e) {
       'justify-content:center !important;gap:6px !important;z-index:950 !important;' +
       'transition:height 0.22s ease,padding 0.22s ease !important;}' +
     'body.nav-up .sidebar{top:14px !important;}' +
-    'body.nav-down .sidebar{bottom:14px !important;}' +
+    'body.nav-down .sidebar{top:auto !important;bottom:14px !important;}' +
     'body.nav-up .sidebar > div:first-child,body.nav-down .sidebar > div:first-child{display:flex !important;align-items:center !important;gap:6px !important;}' +
     'body.nav-up .sidebar .brand,body.nav-down .sidebar .brand{margin:0 !important;padding:0 8px 0 2px !important;border-right:1px solid var(--border-color) !important;}' +
     'body.nav-up .sidebar .brand-name,body.nav-down .sidebar .brand-name,' +
