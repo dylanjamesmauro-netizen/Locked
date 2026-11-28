@@ -63,7 +63,40 @@
     .res-title:hover { text-decoration: underline; }
     .res-url { font-size: 11px; color: #34d399; margin-bottom: 6px; word-break: break-all; }
     .res-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+    <style>
+    .sidebar {
+      width: 68px !important;
+      padding: 20px 11px !important;
+      transition: width 0.24s ease, padding 0.24s ease !important;
+      overflow-x: hidden !important;
+      white-space: nowrap !important;
+    }
+    .sidebar:hover {
+      width: 230px !important;
+      padding: 20px 14px !important;
+    }
+    .sidebar .brand-name,
+    .sidebar .sidebar-search,
+    .sidebar .nav-item span {
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+    .sidebar:hover .brand-name,
+    .sidebar:hover .sidebar-search,
+    .sidebar:hover .nav-item span {
+      opacity: 1;
+    }
+    .sidebar .nav-item {
+      padding: 11px 12px !important;
+      gap: 14px !important;
+    }
+    .sidebar .nav-item svg {
+      flex-shrink: 0 !important;
+      width: 21px !important;
+      height: 21px !important;
+    }
   </style>
+
 </head>
 <body>
   <div class="sidebar">
