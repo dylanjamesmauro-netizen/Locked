@@ -202,9 +202,29 @@
   </div>
   <script src="script.js"></script>
   <script>
+    var SB_URL = 'https://supabase.co';
+    var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRybGNxY2dqaWdwc3h3YXFlbGNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4Mjg3MDQsImV4cCI6MjExMTQwNDcwNH0.nEo36UO1Ty6wiPYazez4sQLZtUanvfB0uzjOj0tw0WQ';
     var OWNER_CODE = 'lockedowner';
     var mode = 'login';
     var badges = ['🎮', '👾', '🚀', '🦊', '⚡', '👑'];
+
+    function cloudCall(path, opts) {
+      opts = opts || {};
+      var headers = Object.assign({
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + SB_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      }, opts.headers || {});
+      return fetch(SB_URL + '/rest/v1/' + path, Object.assign({}, opts, { headers: headers }))
+        .then(function(r) {
+          return r.text().then(function(txt) {
+            if (!r.ok) throw new Error('HTTP ' + r.status + ': ' + txt);
+            return txt ? JSON.parse(txt) : [];
+          });
+        });
+    }
+
     function switchAuthTab(m) {
       mode = m;
       document.getElementById('tab-in').className = 'sub-btn' + (m === 'login' ? ' active' : '');
@@ -212,19 +232,20 @@
       document.getElementById('auth-go').innerText = m === 'login' ? 'Sign In' : 'Create Account';
       document.getElementById('auth-err').innerText = '';
     }
+
     function submitAuth() {
       var u = (document.getElementById('in-user').value || '').trim();
       var p = (document.getElementById('in-pass').value || '').trim();
       var err = document.getElementById('auth-err');
-      if (!u || !p) { err.innerText = 'Enter both a username and password.'; return; }
+      if (!u || !p) { err.style.color = '#f87171'; err.innerText = 'Enter both a username and password.'; return; }
       var key = u.toLowerCase();
       err.style.color = 'var(--accent-light)';
       err.innerText = 'Connecting...';
       if (mode === 'register') {
-        sbFetch('locked_users?username=eq.' + encodeURIComponent(key) + '&select=username')
+        cloudCall('locked_users?username=eq.' + encodeURIComponent(key) + '&select=username')
           .then(function(rows) {
             if (rows && rows.length) { err.style.color = '#f87171'; err.innerText = 'Username already taken.'; return null; }
-            return sbFetch('locked_users', {
+            return cloudCall('locked_users', {
               method: 'POST',
               body: JSON.stringify({ username: key, display_name: u, password: p, avatar: '🎮', role: 'Member', banned: false })
             });
@@ -237,41 +258,42 @@
             localStorage.setItem('lockedRole', 'Member');
             renderProfile();
           })
-          .catch(function() { err.style.color = '#f87171'; err.innerText = 'Database error. Make sure locked_users table exists.'; });
+          .catch(function(e) { err.style.color = '#f87171'; err.innerText = e.message; });
       } else {
-        sbFetch('locked_users?username=eq.' + encodeURIComponent(key) + '&select=*')
+        cloudCall('locked_users?username=eq.' + encodeURIComponent(key) + '&select=*')
           .then(function(rows) {
             if (!rows || !rows.length || rows.password !== p) {
               err.style.color = '#f87171'; err.innerText = 'Incorrect username or password.'; return;
             }
             var me = rows;
-            if (me.banned) {
-              err.style.color = '#f87171'; err.innerText = '🚫 This account has been banned by the owner.'; return;
-            }
+            if (me.banned) { err.style.color = '#f87171'; err.innerText = '🚫 Account banned.'; return; }
             err.innerText = '';
             localStorage.setItem('lockedUser', me.display_name);
             localStorage.setItem('lockedAvatar', me.avatar || '🎮');
             localStorage.setItem('lockedRole', me.role || 'Member');
             renderProfile();
           })
-          .catch(function() { err.style.color = '#f87171'; err.innerText = 'Connection error.'; });
+          .catch(function(e) { err.style.color = '#f87171'; err.innerText = e.message; });
       }
     }
+
     function setBadge(b) {
-      var u = safeGet('lockedUser'); if (!u) return;
+      var u = localStorage.getItem('lockedUser'); if (!u) return;
       localStorage.setItem('lockedAvatar', b);
-      sbFetch('locked_users?username=eq.' + encodeURIComponent(u.toLowerCase()), {
+      cloudCall('locked_users?username=eq.' + encodeURIComponent(u.toLowerCase()), {
         method: 'PATCH', body: JSON.stringify({ avatar: b })
       }).catch(function() {});
       renderProfile();
     }
+
     function signOut() {
       localStorage.removeItem('lockedUser');
       localStorage.removeItem('lockedRole');
       renderProfile();
     }
+
     function renderProfile() {
-      var u = safeGet('lockedUser');
+      var u = localStorage.getItem('lockedUser');
       var side = document.getElementById('sidebar-account-text');
       if (side) side.innerText = u || 'Sign In';
       if (!u) {
@@ -281,14 +303,14 @@
       }
       document.getElementById('auth-view').style.display = 'none';
       document.getElementById('prof-view').style.display = 'flex';
-      var av = safeGet('lockedAvatar') || '🎮';
-      var role = safeGet('lockedRole') || 'Member';
+      var av = localStorage.getItem('lockedAvatar') || '🎮';
+      var role = localStorage.getItem('lockedRole') || 'Member';
       document.getElementById('p-av').innerText = av;
       document.getElementById('p-name').innerText = u;
       document.getElementById('p-role').innerText = role.toUpperCase() + ' ACCESS';
-      var th = (safeGet('siteTheme') || 'theme-purple-black').replace('theme-', '').replace('-', ' ');
+      var th = (localStorage.getItem('siteTheme') || 'theme-purple-black').replace('theme-', '').replace('-', ' ');
       document.getElementById('st-theme').innerText = th.toUpperCase();
-      document.getElementById('st-panic').innerText = safeGet('panicKey') || 'None';
+      document.getElementById('st-panic').innerText = localStorage.getItem('panicKey') || 'None';
       document.getElementById('st-keys').innerText = localStorage.length;
       var row = document.getElementById('av-row'); row.innerHTML = '';
       badges.forEach(function(b) {
@@ -300,20 +322,20 @@
         row.appendChild(btn);
       });
     }
+
     function unlockOwner() {
-      var val = document.getElementById('own-pass').value;
-      if (val !== OWNER_CODE) {
-        document.getElementById('own-err').innerText = 'Incorrect Owner Passcode.';
-        return;
+      if (document.getElementById('own-pass').value !== OWNER_CODE) {
+        document.getElementById('own-err').innerText = 'Incorrect Owner Passcode.'; return;
       }
       document.getElementById('own-lock').style.display = 'none';
       document.getElementById('own-dash').style.display = 'flex';
       loadAllCloudUsers();
     }
+
     function loadAllCloudUsers() {
       var list = document.getElementById('own-list');
       list.innerHTML = '<div style="color:#94a3b8;font-size:13px;">Loading users...</div>';
-      sbFetch('locked_users?select=*&order=created_at.desc')
+      cloudCall('locked_users?select=*&order=created_at.desc')
         .then(function(rows) {
           document.getElementById('own-count').innerText = rows.length;
           list.innerHTML = '';
@@ -324,12 +346,9 @@
             row.innerHTML =
               '<div style="display:flex;align-items:center;gap:10px;">' +
                 '<span style="font-size:22px;">' + (u.avatar || '🎮') + '</span>' +
-                '<div>' +
-                  '<div style="font-size:14px;font-weight:800;color:#fff;">' + u.display_name +
-                    (u.banned ? ' <span style="color:#f87171;font-size:11px;">[BANNED]</span>' : '') +
-                  '</div>' +
-                  '<div style="font-size:11px;color:var(--accent-light);font-weight:700;">Role: ' + (u.role || 'Member') + '</div>' +
-                '</div>' +
+                '<div><div style="font-size:14px;font-weight:800;color:#fff;">' + u.display_name +
+                  (u.banned ? ' <span style="color:#f87171;font-size:11px;">[BANNED]</span>' : '') + '</div>' +
+                  '<div style="font-size:11px;color:var(--accent-light);font-weight:700;">Role: ' + (u.role || 'Member') + '</div></div>' +
               '</div>' +
               '<div style="display:flex;gap:6px;">' +
                 '<button type="button" class="mini-btn" onclick="changeUserRole(\'' + u.username + '\',\'' + nextRole + '\')">⬆ ' + nextRole + '</button>' +
@@ -338,22 +357,21 @@
             list.appendChild(row);
           });
         })
-               .catch(function(err) {
-          list.innerHTML = '<div style="color:#f87171;font-size:13px;">Error: ' +
-            (err && err.message ? err.message : 'sbFetch not loaded—check script.js') + '</div>';
-        });
-
+        .catch(function(e) { list.innerHTML = '<div style="color:#f87171;font-size:13px;">' + e.message + '</div>'; });
     }
+
     function changeUserRole(uname, newRole) {
-      sbFetch('locked_users?username=eq.' + encodeURIComponent(uname), {
+      cloudCall('locked_users?username=eq.' + encodeURIComponent(uname), {
         method: 'PATCH', body: JSON.stringify({ role: newRole })
       }).then(loadAllCloudUsers);
     }
+
     function toggleUserBan(uname, banState) {
-      sbFetch('locked_users?username=eq.' + encodeURIComponent(uname), {
+      cloudCall('locked_users?username=eq.' + encodeURIComponent(uname), {
         method: 'PATCH', body: JSON.stringify({ banned: banState })
       }).then(loadAllCloudUsers);
     }
+
     function downloadSaveData() {
       var data = {};
       for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); data[k] = localStorage.getItem(k); }
@@ -363,6 +381,7 @@
       document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
       document.getElementById('data-msg').innerText = '✓ Downloaded locked-save-data.json';
     }
+
     function restoreFile(file) {
       if (!file) return;
       var reader = new FileReader();
@@ -379,12 +398,10 @@
       };
       reader.readAsText(file);
     }
+
     function handleFileInput(e) { restoreFile(e.target.files && e.target.files); }
     var dz = document.getElementById('drop-zone');
     dz.ondragover = function(e) { e.preventDefault(); dz.classList.add('dragover'); };
     dz.ondragleave = function() { dz.classList.remove('dragover'); };
-    dz.ondrop = function(e) { e.preventDefault(); dz.classList.remove('dragover'); restoreFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files); };
-    renderProfile();
-  </script>
-</body>
-</html>
+dz.ondrop = function(e) { e.preventDefault(); dz.classList.remove('dragover'); restoreFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files); };
+renderProfile();
