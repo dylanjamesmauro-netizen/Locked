@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Locked</title>
+  <link id="favicon" rel="shortcut icon" type="image/png" href="">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    input[name="atab"] { display: none; }
+    .content { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .acc-wrap {
+      width: 100%; max-width: 600px; min-height: 100vh;
+      margin: 0 auto; padding: 32px 24px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 20px; position: relative; z-index: 2;
+    }
+    .acc-tabs-bar {
+      display: flex; justify-content: center; gap: 8px;
+      background: var(--card-bg); padding: 8px; border-radius: 14px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 0 18px var(--accent-glow); flex-wrap: wrap;
+    }
+    .acc-tab-lbl {
+      padding: 10px 20px; border-radius: 10px; color: #cbd5e1;
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .acc-tab-lbl:hover { color: #fff; box-shadow: 0 0 16px var(--accent-glow-strong); }
+    #at-prof:checked ~ .acc-tabs-bar label[for="at-prof"],
+    #at-data:checked ~ .acc-tabs-bar label[for="at-data"],
+    #at-own:checked ~ .acc-tabs-bar label[for="at-own"] {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+    .acc-panel {
+      display: none; width: 100%; background: var(--card-bg);
+      border: 1px solid var(--border-color); border-radius: 20px;
+      padding: 30px; box-shadow: 0 0 28px var(--accent-glow);
+      flex-direction: column; gap: 16px;
+    }
+    #at-prof:checked ~ #panel-prof,
+    #at-data:checked ~ #panel-data,
+    #at-own:checked ~ #panel-own { display: flex; }
+    .sub-switch {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: var(--row-bg); padding: 6px; border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+    .sub-btn {
+      padding: 9px; border: none; border-radius: 9px;
+      background: transparent; color: #94a3b8;
+      font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s;
+    }
+    .sub-btn.active { background: var(--accent); color: #fff; box-shadow: 0 0 14px var(--accent-glow); }
+    .fld-lbl {
+      display: block; font-size: 11px; font-weight: 800;
+      color: var(--accent-light); margin-bottom: 6px;
+      text-transform: uppercase; letter-spacing: 0.7px;
+    }
+    .acc-in {
+      width: 100%; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--input-bg); color: #fff;
+      font-size: 14px; font-weight: 600; outline: none;
+    }
+    .acc-in:focus { border-color: var(--accent-light); box-shadow: 0 0 14px var(--accent-glow); }
+    .acc-btn {
+      width: 100%; padding: 12px 16px; border-radius: 11px; border: none;
+      background: linear-gradient(135deg, var(--accent-light), var(--accent));
+      color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 0 18px var(--accent-glow); transition: 0.2s;
+    }
+    .acc-btn:hover { transform: translateY(-1px); box-shadow: 0 0 24px var(--accent-glow-strong); }
+    .prof-banner {
+      background: linear-gradient(135deg, rgba(139,92,246,0.22), rgba(15,14,34,0.6));
+      border: 1px solid var(--border-color); border-radius: 16px;
+      padding: 20px; text-align: center;
+    }
+    .av-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .av-btn {
+      width: 42px; height: 42px; border-radius: 12px;
+      border: 1px solid var(--border-color); background: var(--row-bg);
+      font-size: 20px; cursor: pointer; transition: 0.15s;
+    }
+    .av-btn.active { border-color: var(--accent-light); background: var(--accent); transform: scale(1.08); }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-tile {
+      background: var(--row-bg); border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 12px 8px; text-align: center;
+    }
+    .drop-zone {
+      border: 2px dashed var(--border-color); border-radius: 16px;
+      background: var(--row-bg); padding: 24px 16px; text-align: center;
+      cursor: pointer; transition: 0.2s;
+    }
+    .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent-light); box-shadow: 0 0 22px var(--accent-glow); }
+    .user-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--row-bg); border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .mini-btn {
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border-color);
+      background: var(--card-bg); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--accent-light); }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="9" height="12" rx="2.5" fill="#ffffff"/><rect x="11" y="4" width="9" height="12" rx="2.5" fill="#ffffff" fill-opacity="0.65"/></svg></div>
+        <span class="brand-name">Locked</span>
+      </div>
+      <input type="text" class="sidebar-search" placeholder="Search games..." onkeydown="if(event.key==='Enter') location.href='games.html?q='+this.value">
+      <div class="nav-links">
+        <a href="index.html" class="nav-item"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Home</a>
+        <a href="search.html" class="nav-item"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Web Search</a>
+        <a href="games.html" class="nav-item"><svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>Games</a>
+        <a href="ai.html" class="nav-item"><svg viewBox="0 0 24 24"><path d="M20 9V7c0-1.1-.9-2-2-2h-3c0-1.66-1.34-3-3-3S9 3.34 9 5H6c-1.1 0-2 .9-2 2v2c-1.66 0-3 1.34-3 3s1.34 3 3 3v4c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-4c1.66 0 3-1.34 3-3s-1.34-3-3-3zM7.5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S9.83 13 9 13s-1.5-.67-1.5-1.5zM16 17H8v-2h8v2zm-.5-4c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>AI Helper</a>
+        <a href="about.html" class="nav-item"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>About</a>
+      </div>
+    </div>
+    <div class="sidebar-bottom" style="display:flex; flex-direction:column; gap:8px;">
+      <a href="account.html" class="nav-item active"><svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span id="sidebar-account-text">Sign In</span></a>
+      <a href="settings.html" class="nav-item"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>Settings</a>
+    </div>
+  </div>
+  <div class="content">
+    <div class="acc-wrap">
+      <input type="radio" name="atab" id="at-prof" checked>
+      <input type="radio" name="atab" id="at-data">
+      <input type="radio" name="atab" id="at-own">
+      <div class="acc-tabs-bar">
+        <label for="at-prof" class="acc-tab-lbl">👤 Account</label>
+        <label for="at-data" class="acc-tab-lbl">💾 Saved Data</label>
+        <label for="at-own" class="acc-tab-lbl">👑 Owner</label>
+      </div>
+      <div id="panel-prof" class="acc-panel">
+        <div id="auth-view" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="text-align:center;">
+            <h2 style="font-size:24px;font-weight:800;color:#fff;">Locked Cloud Account</h2>
+            <p style="font-size:13px;color:#94a3b8;margin-top:4px;">Sign in or register across all devices</p>
+          </div>
+          <div class="sub-switch">
+            <button type="button" class="sub-btn active" id="tab-in" onclick="switchAuthTab('login')">Sign In</button>
+            <button type="button" class="sub-btn" id="tab-up" onclick="switchAuthTab('register')">Create Account</button>
+          </div>
+          <div><label class="fld-lbl">Username</label><input type="text" id="in-user" class="acc-in" placeholder="Enter username"></div>
+          <div><label class="fld-lbl">Password</label><input type="password" id="in-pass" class="acc-in" placeholder="Enter password" onkeydown="if(event.key==='Enter') submitAuth()"></div>
+          <button type="button" class="acc-btn" id="auth-go" onclick="submitAuth()">Sign In</button>
+          <div id="auth-err" style="font-size:12px;font-weight:700;color:#f87171;text-align:center;min-height:16px;"></div>
+        </div>
+        <div id="prof-view" style="display:none;flex-direction:column;gap:14px;">
+          <div class="prof-banner">
+            <div id="p-av" style="font-size:48px;">🎮</div>
+            <h2 id="p-name" style="font-size:22px;font-weight:900;color:#fff;margin-top:4px;">Player</h2>
+            <div id="p-role" style="font-size:11px;font-weight:800;color:var(--accent-light);letter-spacing:1px;">MEMBER</div>
+          </div>
+          <div class="av-row" id="av-row"></div>
+          <div class="stat-grid">
+            <div class="stat-tile"><div id="st-theme" style="font-size:12px;font-weight:800;color:#fff;">PURPLE</div><div style="font-size:11px;color:#94a3b8;">Theme</div></div>
+            <div class="stat-tile"><div id="st-panic" style="font-size:12px;font-weight:800;color:#fff;">None</div><div style="font-size:11px;color:#94a3b8;">Panic Key</div></div>
+            <div class="stat-tile"><div id="st-keys" style="font-size:12px;font-weight:800;color:#fff;">0</div><div style="font-size:11px;color:#94a3b8;">Saved Items</div></div>
+          </div>
+          <button type="button" class="acc-btn" style="background:#ef4444;box-shadow:none;" onclick="signOut()">Sign Out</button>
+        </div>
+      </div>
+      <div id="panel-data" class="acc-panel">
+        <div style="text-align:center;">
+          <h2 style="font-size:22px;font-weight:800;color:#fff;">💾 Saved Data</h2>
+          <p style="font-size:13px;color:#94a3b8;margin-top:4px;">Download a .json backup or upload one to restore your settings</p>
+        </div>
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('upload-file').click()">
+          <div style="font-size:32px;margin-bottom:6px;">📂</div>
+          <div style="font-size:13px;font-weight:800;color:#fff;">Click or drag &amp; drop a <span style="color:var(--accent-light);">.json</span> save file</div>
+        </div>
+        <input type="file" id="upload-file" accept=".json,application/json" style="display:none;" onchange="handleFileInput(event)">
+        <button type="button" class="acc-btn" onclick="downloadSaveData()">⬇ Download Save Data (.json)</button>
+        <div id="data-msg" style="font-size:13px;font-weight:700;text-align:center;color:var(--accent-light);min-height:18px;"></div>
+      </div>
+      <div id="panel-own" class="acc-panel">
+        <div id="own-lock" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="text-align:center;">
+            <h2 style="font-size:22px;font-weight:800;color:#fff;">👑 Owner Panel</h2>
+            <p style="font-size:13px;color:#94a3b8;margin-top:4px;">Enter your Owner Passcode to manage all users</p>
+          </div>
+          <input type="password" id="own-pass" class="acc-in" placeholder="Owner passcode" onkeydown="if(event.key==='Enter') unlockOwner()">
+          <button type="button" class="acc-btn" onclick="unlockOwner()">Unlock Panel</button>
+          <div id="own-err" style="font-size:12px;font-weight:700;color:#f87171;text-align:center;"></div>
+        </div>
+        <div id="own-dash" style="display:none;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 style="font-size:18px;font-weight:800;color:#fff;">All Cloud Users (<span id="own-count">0</span>)</h3>
+            <button type="button" class="mini-btn" onclick="loadAllCloudUsers()">↻ Refresh</button>
+          </div>
+          <div id="own-list" style="display:flex;flex-direction:column;gap:8px;max-height:310px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="script.js"></script>
+  <script>
+    var OWNER_CODE = 'lockedowner';
+    var mode = 'login';
+    var badges = ['🎮', '👾', '🚀', '🦊', '⚡', '👑'];
+    function switchAuthTab(m) {
+      mode = m;
+      document.getElementById('tab-in').className = 'sub-btn' + (m === 'login' ? ' active' : '');
+      document.getElementById('tab-up').className = 'sub-btn' + (m === 'register' ? ' active' : '');
+      document.getElementById('auth-go').innerText = m === 'login' ? 'Sign In' : 'Create Account';
+      document.getElementById('auth-err').innerText = '';
+    }
+    function submitAuth() {
+      var u = (document.getElementById('in-user').value || '').trim();
+      var p = (document.getElementById('in-pass').value || '').trim();
+      var err = document.getElementById('auth-err');
+      if (!u || !p) { err.innerText = 'Enter both a username and password.'; return; }
+      var key = u.toLowerCase();
+      err.style.color = 'var(--accent-light)';
+      err.innerText = 'Connecting...';
+      if (mode === 'register') {
+        sbFetch('locked_users?username=eq.' + encodeURIComponent(key) + '&select=username')
+          .then(function(rows) {
+            if (rows && rows.length) { err.style.color = '#f87171'; err.innerText = 'Username already taken.'; return null; }
+            return sbFetch('locked_users', {
+              method: 'POST',
+              body: JSON.stringify({ username: key, display_name: u, password: p, avatar: '🎮', role: 'Member', banned: false })
+            });
+          })
+          .then(function(created) {
+            if (!created) return;
+            err.innerText = '';
+            localStorage.setItem('lockedUser', u);
+            localStorage.setItem('lockedAvatar', '🎮');
+            localStorage.setItem('lockedRole', 'Member');
+            renderProfile();
+          })
+          .catch(function() { err.style.color = '#f87171'; err.innerText = 'Database error. Make sure locked_users table exists.'; });
+      } else {
+        sbFetch('locked_users?username=eq.' + encodeURIComponent(key) + '&select=*')
+          .then(function(rows) {
+            if (!rows || !rows.length || rows.password !== p) {
+              err.style.color = '#f87171'; err.innerText = 'Incorrect username or password.'; return;
+            }
+            var me = rows;
+            if (me.banned) {
+              err.style.color = '#f87171'; err.innerText = '🚫 This account has been banned by the owner.'; return;
+            }
+            err.innerText = '';
+            localStorage.setItem('lockedUser', me.display_name);
+            localStorage.setItem('lockedAvatar', me.avatar || '🎮');
+            localStorage.setItem('lockedRole', me.role || 'Member');
+            renderProfile();
+          })
+          .catch(function() { err.style.color = '#f87171'; err.innerText = 'Connection error.'; });
+      }
+    }
+    function setBadge(b) {
+      var u = safeGet('lockedUser'); if (!u) return;
+      localStorage.setItem('lockedAvatar', b);
+      sbFetch('locked_users?username=eq.' + encodeURIComponent(u.toLowerCase()), {
+        method: 'PATCH', body: JSON.stringify({ avatar: b })
+      }).catch(function() {});
+      renderProfile();
+    }
+    function signOut() {
+      localStorage.removeItem('lockedUser');
+      localStorage.removeItem('lockedRole');
+      renderProfile();
+    }
+    function renderProfile() {
+      var u = safeGet('lockedUser');
+      var side = document.getElementById('sidebar-account-text');
+      if (side) side.innerText = u || 'Sign In';
+      if (!u) {
+        document.getElementById('auth-view').style.display = 'flex';
+        document.getElementById('prof-view').style.display = 'none';
+        return;
+      }
+      document.getElementById('auth-view').style.display = 'none';
+      document.getElementById('prof-view').style.display = 'flex';
+      var av = safeGet('lockedAvatar') || '🎮';
+      var role = safeGet('lockedRole') || 'Member';
+      document.getElementById('p-av').innerText = av;
+      document.getElementById('p-name').innerText = u;
+      document.getElementById('p-role').innerText = role.toUpperCase() + ' ACCESS';
+      var th = (safeGet('siteTheme') || 'theme-purple-black').replace('theme-', '').replace('-', ' ');
+      document.getElementById('st-theme').innerText = th.toUpperCase();
+      document.getElementById('st-panic').innerText = safeGet('panicKey') || 'None';
+      document.getElementById('st-keys').innerText = localStorage.length;
+      var row = document.getElementById('av-row'); row.innerHTML = '';
+      badges.forEach(function(b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'av-btn' + (b === av ? ' active' : '');
+        btn.innerText = b;
+        btn.onclick = function() { setBadge(b); };
+        row.appendChild(btn);
+      });
+    }
+    function unlockOwner() {
+      var val = document.getElementById('own-pass').value;
+      if (val !== OWNER_CODE) {
+        document.getElementById('own-err').innerText = 'Incorrect Owner Passcode.';
+        return;
+      }
+      document.getElementById('own-lock').style.display = 'none';
+      document.getElementById('own-dash').style.display = 'flex';
+      loadAllCloudUsers();
+    }
+    function loadAllCloudUsers() {
+      var list = document.getElementById('own-list');
+      list.innerHTML = '<div style="color:#94a3b8;font-size:13px;">Loading users...</div>';
+      sbFetch('locked_users?select=*&order=created_at.desc')
+        .then(function(rows) {
+          document.getElementById('own-count').innerText = rows.length;
+          list.innerHTML = '';
+          rows.forEach(function(u) {
+            var row = document.createElement('div');
+            row.className = 'user-row';
+            var nextRole = u.role === 'Member' ? 'VIP' : (u.role === 'VIP' ? 'Admin' : 'Member');
+            row.innerHTML =
+              '<div style="display:flex;align-items:center;gap:10px;">' +
+                '<span style="font-size:22px;">' + (u.avatar || '🎮') + '</span>' +
+                '<div>' +
+                  '<div style="font-size:14px;font-weight:800;color:#fff;">' + u.display_name +
+                    (u.banned ? ' <span style="color:#f87171;font-size:11px;">[BANNED]</span>' : '') +
+                  '</div>' +
+                  '<div style="font-size:11px;color:var(--accent-light);font-weight:700;">Role: ' + (u.role || 'Member') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button type="button" class="mini-btn" onclick="changeUserRole(\'' + u.username + '\',\'' + nextRole + '\')">⬆ ' + nextRole + '</button>' +
+                '<button type="button" class="mini-btn" style="color:' + (u.banned ? '#34d399' : '#f87171') + ';" onclick="toggleUserBan(\'' + u.username + '\',' + (!u.banned) + ')">' + (u.banned ? 'Unban' : 'Ban') + '</button>' +
+              '</div>';
+            list.appendChild(row);
+          });
+        })
+               .catch(function(err) {
+          list.innerHTML = '<div style="color:#f87171;font-size:13px;">Error: ' +
+            (err && err.message ? err.message : 'sbFetch not loaded—check script.js') + '</div>';
+        });
+
+    }
+    function changeUserRole(uname, newRole) {
+      sbFetch('locked_users?username=eq.' + encodeURIComponent(uname), {
+        method: 'PATCH', body: JSON.stringify({ role: newRole })
+      }).then(loadAllCloudUsers);
+    }
+    function toggleUserBan(uname, banState) {
+      sbFetch('locked_users?username=eq.' + encodeURIComponent(uname), {
+        method: 'PATCH', body: JSON.stringify({ banned: banState })
+      }).then(loadAllCloudUsers);
+    }
+    function downloadSaveData() {
+      var data = {};
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); data[k] = localStorage.getItem(k); }
+      var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = 'locked-save-data.json';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      document.getElementById('data-msg').innerText = '✓ Downloaded locked-save-data.json';
+    }
+    function restoreFile(file) {
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var parsed = JSON.parse(ev.target.result);
+          Object.keys(parsed).forEach(function(k) { localStorage.setItem(k, parsed[k]); });
+          document.getElementById('data-msg').innerText = '✓ Restored! Reloading...';
+          setTimeout(function() { location.reload(); }, 650);
+        } catch (err) {
+          var msg = document.getElementById('data-msg');
+          msg.style.color = '#f87171'; msg.innerText = '✕ Invalid save file.';
+        }
+      };
+      reader.readAsText(file);
+    }
+    function handleFileInput(e) { restoreFile(e.target.files && e.target.files); }
+    var dz = document.getElementById('drop-zone');
+    dz.ondragover = function(e) { e.preventDefault(); dz.classList.add('dragover'); };
+    dz.ondragleave = function() { dz.classList.remove('dragover'); };
+    dz.ondrop = function(e) { e.preventDefault(); dz.classList.remove('dragover'); restoreFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files); };
+    renderProfile();
+  </script>
+</body>
+</html>
